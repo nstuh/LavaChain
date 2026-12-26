@@ -1,0 +1,14 @@
+{
+    "KPackageStructure": "Plasma/Wallpaper",
+    "KPlugin": {
+        "Authors": [{ "Name": "Timur" }],
+        "Description": "A living clock of interlocking circles that shows what your computer is doing",
+        "Icon": "clock",
+        "Id": "timechain",
+        "License": "GPL-3.0-or-later",
+        "Name": "Timechain",
+        "Version": "1.0"
+    },
+    "X-KDE-ParentApp": "org.kde.plasmashell",
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

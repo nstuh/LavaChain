@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0">
+  <kcfgfile name=""/>
+  <group name="General">
+    <entry name="Calm" type="Bool"><default>false</default></entry>
+    <entry name="Blue" type="Bool"><default>false</default></entry>
+    <entry name="Photo" type="String"><default>daily</default></entry>
+    <entry name="Dim" type="Int"><default>45</default></entry>
+    <entry name="Weather" type="Bool"><default>true</default></entry>
+    <entry name="City" type="String"><default></default></entry>
+    <entry name="Units" type="Int"><default>0</default></entry>
+    <entry name="Greeting" type="Bool"><default>true</default></entry>
+    <entry name="GameArt" type="Bool"><default>true</default></entry>
+    <entry name="LocalAi" type="Bool"><default>true</default></entry>
+  </group>
+</kcfg>
