@@ -16,6 +16,7 @@ layout(std140, binding = 0) uniform buf {
     vec4 b0; vec4 b1; vec4 b2; vec4 b3;
     vec4 b4; vec4 b5; vec4 b6; vec4 b7;
     vec4 b8; vec4 b9; vec4 b10; vec4 b11;
+    float blobbiness;
 };
 
 // Polynomial smooth min — this creates the gooey metaball bridges
@@ -23,15 +24,19 @@ float smin(float a, float b, float k) {
     float h = max(k - abs(a - b), 0.0) / k;
     return min(a, b) - h * h * k * 0.25;
 }
-
 float sdBlob(vec2 p, vec4 b, float phase) {
     if (b.w < 0.01) return 1e5;
     vec2 d = p - b.xy;
-    float dist = length(d);
 
-    // Fade wobble out near the center to prevent the atan(0,0) pinch artifact
+    // Smooth-floor the distance near the center so there is no sharp cone tip
+    // for the finite-difference normal to catch on (kills the "belly button" dimple)
+    float smoothEps = max(8.0, b.z * 0.28);
+    float dist = sqrt(dot(d, d) + smoothEps * smoothEps) - smoothEps;
+
+    float edgeMask = smoothstep(b.z * 0.35, b.z * 0.85, dist);
+    edgeMask *= edgeMask;
+
     float angle = atan(d.y, d.x);
-    float edgeMask = smoothstep(0.0, b.z * 0.65, dist);
     float wobble = 1.0 + edgeMask * (
         0.075 * sin(angle * 3.0 + t * 0.3 + phase) +
         0.04 * cos(angle * 2.0 - t * 0.2 + phase * 1.3)
@@ -50,7 +55,8 @@ float convectionY(float time, float speed, float phase) {
 
 float sceneDist(vec2 p) {
     float d = 1e5;
-    float k = 65.0; // gooeyness / merge distance in 1920x1080 pixels
+    // Maps config slider 0.05..0.45 (default 0.18) -> ~18..162 px (default ~65 px)
+    float k = max(10.0, (blobbiness > 0.001 ? blobbiness : 0.18) * 360.0);
 
     d = smin(d, sdBlob(p, b0,  0.0), k);
     d = smin(d, sdBlob(p, b1,  1.2), k);
@@ -74,12 +80,12 @@ float sceneDist(vec2 p) {
     // Heated molten wax reservoir along the BOTTOM edge
     float botWave = 24.0 * sin(p.x * 0.0045 + t * 0.35) + 14.0 * cos(p.x * 0.009 - t * 0.25);
     float bottomPool = (1055.0 + botWave) - p.y;
-    d = smin(d, bottomPool, 75.0);
+    d = smin(d, bottomPool, k * 1.15);
 
     // Cooler wax cap/pool along the TOP edge
     float topWave = 22.0 * cos(p.x * 0.005 - t * 0.31 + 1.2) + 13.0 * sin(p.x * 0.0085 + t * 0.22);
     float topPool = p.y - (25.0 + topWave);
-    d = smin(d, topPool, 75.0);
+    d = smin(d, topPool, k * 1.15);
 
     // 4 ambient convection blobs traveling between the heated bottom and cooler top pool
     vec4 a0 = vec4(mix(leftEdge + 220.0, 960.0 - 200.0, 0.5 + 0.5 * sin(t * 0.07 + 0.5)),
@@ -91,10 +97,10 @@ float sceneDist(vec2 p) {
     vec4 a3 = vec4(960.0 + cos(t * 0.06 + 4.5) * (halfW * 0.62),
                    convectionY(t, 0.11, 5.5), 140.0, 1.0);
 
-    d = smin(d, sdBlob(p, a0, 15.0), 80.0);
-    d = smin(d, sdBlob(p, a1, 18.0), 80.0);
-    d = smin(d, sdBlob(p, a2, 21.0), 80.0);
-    d = smin(d, sdBlob(p, a3, 24.0), 80.0);
+    d = smin(d, sdBlob(p, a0, 15.0), k * 1.23);
+    d = smin(d, sdBlob(p, a1, 18.0), k * 1.23);
+    d = smin(d, sdBlob(p, a2, 21.0), k * 1.23);
+    d = smin(d, sdBlob(p, a3, 24.0), k * 1.23);
 
     return d;
 }

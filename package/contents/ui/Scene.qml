@@ -15,6 +15,14 @@ Item {
     property var d: null
     property bool groet: true
     property bool fahrenheit: false
+    property real blobbiness: 0.18
+    property real driftSpeed: 1.0
+    property real repulsion: 1.25
+    property bool customColors: false
+    property color waxColor: "#ff3d00"
+    property color waterColor: "#140316"
+    property color glassTint: "#00d4ff"
+    property real glassOpacity: 0.12
 
     // ---------------------------------------------------------- time and motion
     property real t: 0
@@ -99,12 +107,15 @@ Item {
             ketting = Zwerf.ketting(rustig, aantal, rug)
         }
         plaats = plaats.map((c, i) => { const r = maat(i); return { x: c.x, y: c.y, r: r, w: r } })
-        plaats = Zwerf.schakel(plaats, ketting, 0.001, { n: aantal, vak: vrijVak, wil: wil, er: wil.map(x => x ? 1 : 0) })
+        plaats = Zwerf.schakel(plaats, ketting, 0.001, {
+            n: aantal, vak: vrijVak, wil: wil, er: wil.map(x => x ? 1 : 0),
+                               speed: driftSpeed, repulsion: repulsion
+        })
         const eerst = vorm ? [8].concat(vorm.rug.filter(i => i !== 8), vorm.los) : ketting.rug.slice()
         for (let i = 0; i < aantal; i++) if (eerst.indexOf(i) < 0) eerst.push(i)
             volgorde = eerst
             ombouwen = volgorde.filter(i => i < aantal)
-//            maatTot = t + tussen(28, 45); over = 0
+            //            maatTot = t + tussen(28, 45); over = 0
     }
 
     readonly property var vrijVak: rustig ? [0, 0, 790, 118] : [0, 916, 262, 1080]
@@ -325,10 +336,10 @@ Item {
         anchors.fill: parent
         property real t: s.t % 100000
         property vector2d res: Qt.vector2d(width, height)
-        property color topCol: s.cyaan
-        property color botCol: s.wit
-        property color bgTop: s.blauw ? "#09041c" : "#140316"
-        property color bgBot: s.blauw ? "#1a0b3e" : "#3a0814"
+        property color topCol: s.customColors ? Qt.lighter(s.waxColor, 1.35) : s.cyaan
+        property color botCol: s.customColors ? s.waxColor : s.wit
+        property color bgTop: s.customColors ? Qt.darker(s.waterColor, 1.5) : (s.blauw ? "#09041c" : "#140316")
+        property color bgBot: s.customColors ? Qt.lighter(s.waterColor, 1.4) : (s.blauw ? "#1a0b3e" : "#3a0814")
 
         function pack(i) {
             const p = s.toon[i]
@@ -340,21 +351,16 @@ Item {
         property vector4d b6: pack(6);  property vector4d b7: pack(7)
         property vector4d b8: pack(8);  property vector4d b9: pack(9)
         property vector4d b10: pack(10); property vector4d b11: pack(11)
+        property real blobbiness: s.blobbiness
 
         fragmentShader: Qt.resolvedUrl("../shaders/lava.qsb")
     }
 
-
-    // Soft glass bottle glow at the bottom (heat lamp source)
+    // Translucent glass sleeve tint over both wax and water
     Rectangle {
-        anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
-        height: parent.height * 0.35
-        opacity: 0.35
-        gradient: Gradient {
-            orientation: Gradient.Vertical
-            GradientStop { position: 0.0; color: "transparent" }
-            GradientStop { position: 1.0; color: s.cyaan }
-        }
+        anchors.fill: parent
+        visible: s.customColors && s.glassOpacity > 0.005
+        color: Qt.rgba(s.glassTint.r, s.glassTint.g, s.glassTint.b, s.glassOpacity)
     }
 
     // Placeholder component (visuals are now handled by lava.qsb)

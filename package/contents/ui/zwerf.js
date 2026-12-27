@@ -24,9 +24,13 @@ function ketting(rustig, n, rug) {
 }
 
 function schakel(oud, k, dt, o) {
+    const speed = (o && o.speed > 0) ? o.speed : 1.0
+    const repulsion = (o && o.repulsion > 0) ? o.repulsion : 1.25
+    const sdt = dt * speed
+
     const p = oud.map(c => ({ x: c.x, y: c.y, r: c.r, w: c.w || c.r }))
     if (k.g === null) k.g = p.map((_, i) => o.wil[i] ? 1 : 0)
-        k.t += dt
+        k.t += sdt
 
         const v = o.vak || [0, 0, 0, 0]
         for (let i = 0; i < o.n; i++) {
@@ -59,11 +63,11 @@ function schakel(oud, k, dt, o) {
 
                         // Apply buoyant drift and gentle sinusoidal sway
                         const targetVy = b.buoyancy * (14 + 10 * Math.sin(k.t * 0.2 + b.wobblePhase))
-                        b.vy += (targetVy - b.vy) * Math.min(1, dt * 0.6)
+                        b.vy += (targetVy - b.vy) * Math.min(1, sdt * 0.6)
                         const swayX = Math.sin(k.t * b.wobbleFreq + b.wobblePhase) * 18
 
-                        p[i].x += (b.vx + swayX) * dt
-                        p[i].y += b.vy * dt
+                        p[i].x += (b.vx + swayX) * sdt
+                        p[i].y += b.vy * sdt
 
                         // Soft containment inside screen bounds
                         const margin = p[i].r * 0.95
@@ -96,16 +100,16 @@ function schakel(oud, k, dt, o) {
                     if (k.g[j] <= 0.1) continue
                         const dx = p[j].x - p[i].x, dy = p[j].y - p[i].y
                         const d = Math.hypot(dx, dy) || 1
-                        const minD = (p[i].r + p[j].r) * 1.25
+                        const minD = (p[i].r + p[j].r) * repulsion
                         if (d < minD) {
                             const f = Math.min(25 * dt, (minD - d) * 0.5 * Math.min(1, dt * 0.8))
                             const nx = dx / d, ny = dy / d
                             p[i].x -= nx * f; p[i].y -= ny * f
-                            p[j].x += nx * f; p[j].y += ny * f
-                        }
-                }
-        }
-        return p
+                        p[j].x += nx * f; p[j].y += ny * f
+                    }
+            }
+    }
+    return p
 }
 
 // No mechanical hinges in lava lamp mode

@@ -12,5 +12,13 @@
     <entry name="Greeting" type="Bool"><default>true</default></entry>
     <entry name="GameArt" type="Bool"><default>true</default></entry>
     <entry name="LocalAi" type="Bool"><default>true</default></entry>
+    <entry name="Blobbiness" type="Double"><default>0.18</default></entry>
+    <entry name="DriftSpeed" type="Double"><default>1.0</default></entry>
+    <entry name="Repulsion" type="Double"><default>1.25</default></entry>
+    <entry name="CustomColors" type="Bool"><default>false</default></entry>
+    <entry name="WaxColor" type="String"><default>#ff3d00</default></entry>
+    <entry name="WaterColor" type="String"><default>#140316</default></entry>
+    <entry name="GlassTint" type="String"><default>#00d4ff</default></entry>
+    <entry name="GlassOpacity" type="Double"><default>0.12</default></entry>
   </group>
 </kcfg>

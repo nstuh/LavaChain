@@ -17,6 +17,14 @@ WallpaperItem {
         donker: root.configuration.Dim
         blauw: root.configuration.Blue
         groet: root.configuration.Greeting
+        blobbiness: root.configuration.Blobbiness
+        driftSpeed: root.configuration.DriftSpeed
+        repulsion: root.configuration.Repulsion
+        customColors: root.configuration.CustomColors
+        waxColor: root.configuration.WaxColor
+        waterColor: root.configuration.WaterColor
+        glassTint: root.configuration.GlassTint
+        glassOpacity: root.configuration.GlassOpacity
         d: data_.d
     }
     readonly property bool awake: scene.rust < 2
