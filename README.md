@@ -8,8 +8,8 @@ This fork reworks the Timechain Plasma wallpaper into a calm, organic lava lamp 
 - **Ultrawide Support (`lava.frag`)**: Dynamically scales ambient convection blobs across the full viewport width, supporting both **1920×1080 (16:9)** and **2560×1080 (21:9)** monitors without stretching or empty sidebars.
 
 
+<img width="2538" height="1080" alt="image" src="https://github.com/user-attachments/assets/78d937bd-d49d-4ec8-83a7-aff9247c831b" />
 
-<img width="2536" height="1070" alt="image" src="https://github.com/user-attachments/assets/37d89995-a8b0-4c3b-9bfd-6d9b6cf1b5d2" />
 
 ### Recompiling the Shader
 If you modify `lava.frag`, recompile and reload with:
