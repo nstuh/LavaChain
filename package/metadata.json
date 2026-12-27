@@ -1,12 +1,12 @@
 {
     "KPackageStructure": "Plasma/Wallpaper",
     "KPlugin": {
-        "Authors": [{ "Name": "Timur" }],
-        "Description": "A living clock of interlocking circles that shows what your computer is doing",
+        "Authors": [{ "Name": "NSTX, Timur" }],
+        "Description": "A living clock of lava blobs that show what your computer is doing",
         "Icon": "clock",
-        "Id": "timechain",
+        "Id": "lavachain",
         "License": "GPL-3.0-or-later",
-        "Name": "Timechain",
+        "Name": "LavaChain",
         "Version": "1.0"
     },
     "X-KDE-ParentApp": "org.kde.plasmashell",
