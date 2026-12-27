@@ -7,6 +7,10 @@ This fork reworks the Timechain Plasma wallpaper into a calm, organic lava lamp 
 - **Chill, Non-Intrusive Motion (`Scene.qml`)**: Disabled random timed events (`gebeurtenis`), periodic 28–45s mass resizes (`maatTot`), and velocity resets on mode switches (`ketting` guard) so motion remains continuous and unhurried.
 - **Ultrawide Support (`lava.frag`)**: Dynamically scales ambient convection blobs across the full viewport width, supporting both **1920×1080 (16:9)** and **2560×1080 (21:9)** monitors without stretching or empty sidebars.
 
+
+
+<img width="2536" height="1070" alt="image" src="https://github.com/user-attachments/assets/37d89995-a8b0-4c3b-9bfd-6d9b6cf1b5d2" />
+
 ### Recompiling the Shader
 If you modify `lava.frag`, recompile and reload with:
 
