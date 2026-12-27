@@ -1,18 +1,65 @@
+printf '%s\n
+# LavaChain
+
+A living lava lamp clock for the KDE Plasma 6 desktop. Forked from [Timechain](https://github.com/timtim2000-stack/Timechain), this version replaces the mechanical interlocking circles with a calm, bottom-lit organic lava lamp simulation that still reacts to what your computer is doing.
+
+<img width="2538" height="1080" alt="LavaChain Desktop Wallpaper" src="https://github.com/user-attachments/assets/78d937bd-d49d-4ec8-83a7-aff9247c831b" />
+
+## Install
+
+```sh
+git clone https://github.com/nstuh/LavaChain.git
+kpackagetool6 -t Plasma/Wallpaper -i LavaChain/package
+```
+
+Then right-click the desktop, choose **Desktop Folder Settings → Wallpaper**, and pick **LavaChain** as the wallpaper type. If it isn't in the list yet, restart Plasma (`systemctl --user restart plasma-plasmashell`) or log out and back in.
+
+- **Update:** Run `git pull` inside the repo folder, then `kpackagetool6 -t Plasma/Wallpaper -u package`.
+- **Remove:** Run `kpackagetool6 -t Plasma/Wallpaper -r lavachain`.
+
 ## What's Changed in LavaChain
 
-This fork reworks the Timechain Plasma wallpaper into a calm, organic lava lamp simulation:
+- **Bottom-Lit Convection & Dual Wax Pools (`lava.frag`):** Replaced circular drift with vertical convection. Wax heats and glows near the bottom base, rises to flatten and cool against a dimmer top cap, and slowly drips back down. Includes a smooth-floored distance function and squared `edgeMask` wobble to eliminate the center dimple artifact.
+- **Bottom-Coil Spawning (`zwerf.js`):** Newly activated blobs (e.g., when opening an app) spawn inside the heated bottom reservoir and rise naturally into view instead of popping in mid-air. Blob-to-blob repulsion is capped and tunable so neighbors gently part instead of scattering.
+- **Chill, Non-Intrusive Motion (`Scene.qml`):** Disabled random timed events (`gebeurtenis`), periodic mass resizes (`maatTot`), and velocity resets on mode switches (`ketting` guard) so motion remains continuous and unhurried.
+- **Live Physics & Color Controls (`config.qml`, `main.xml`):** Added live sliders for **Blobbiness** (`0.05–0.45`), **Drift speed** (`0.2–2.5`), and **Blob spacing** (`0.8–1.8`), plus a **Custom RGB** override with color pickers for **Wax**, **Water**, and a translucent **Glass tint** sleeve (with strength slider).
+- **Ultrawide Support (`lava.frag`):** Dynamically scales ambient convection blobs across the full viewport width, supporting both **1920×1080 (16:9)** and **2560×1080 (21:9)** monitors without stretching or empty sidebars.
 
-- **Bottom-Lit Convection & Dual Wax Pools (`lava.frag`)**: Replaced circular drift with authentic vertical convection. Wax heats and glows brightly near the bottom base, rises to flatten and cool against a dimmer top cap, and slowly drips back down. Includes a center-pinch fix (`edgeMask`) and tighter smooth-union radii (`k`) so blobs stay distinct until they graze past each other.
-- **Bottom-Coil Spawning (`zwerf.js`)**: Newly activated blobs (such as when opening an app) spawn inside the heated bottom reservoir and rise naturally into view instead of popping in mid-air. Blob-to-blob repulsion is tuned to keep clear spacing (`1.25×`) with capped force so neighbors gently part instead of scattering.
-- **Chill, Non-Intrusive Motion (`Scene.qml`)**: Disabled random timed events (`gebeurtenis`), periodic 28–45s mass resizes (`maatTot`), and velocity resets on mode switches (`ketting` guard) so motion remains continuous and unhurried.
-- **Ultrawide Support (`lava.frag`)**: Dynamically scales ambient convection blobs across the full viewport width, supporting both **1920×1080 (16:9)** and **2560×1080 (21:9)** monitors without stretching or empty sidebars.
+## What Works Right Away
 
+No scripts, no background service, and no account required:
 
-<img width="2538" height="1080" alt="image" src="https://github.com/user-attachments/assets/78d937bd-d49d-4ec8-83a7-aff9247c831b" />
+- Processor (per core), graphics card, memory, network, disks, and uptime via Plasma's built-in sensors
+- Top processes by CPU usage
+- Active state tracking: blobs follow your app, music, downloads, or heavy workloads
+- Steam games: displays game name and artwork while shifting the mood
+- Weather for your time zone's city (or a custom city in settings)
+- Daily Webb or Hubble background photo option
+- Local Ollama status when running
 
+## Settings
 
-### Recompiling the Shader
-If you modify `lava.frag`, recompile and reload with:
+Every screen has its own independent settings:
+
+- **Layout Mode:** Choose between the **system console** or the **calm version** (clock, weather, music, open apps, and greeting).
+- **Lava Lamp Physics:** Tune **Blobbiness**, **Drift speed**, and **Blob spacing** live.
+- **Custom Colors:** Toggle **Custom RGB** to override theme colors for wax, water, and the glass tint overlay.
+- **Media & Online Features:** Configure weather city/units, daily NASA/ESA photos (with dimming), Steam artwork, and Ollama detection.
+
+## Good to Know
+
+- Requires KDE Plasma 6 with `ksystemstats` (`plasma-systemmonitor` on most distros).
+- Automatically pauses behind maximized windows or fullscreen games.
+- Connects online only for optional features (each can be disabled): weather (`open-meteo.com`), daily photo (ESA), and game artwork (Steam).
+- If your GPU doesn't report metrics to Plasma, that circle displays "no data".
+
+## Modifying & Recompiling the Shader
+
+- **UI & Physics:** `package/contents/ui/Scene.qml`, `package/contents/ui/zwerf.js`, `package/contents/ui/config.qml`
+- **Data:** `package/contents/ui/Data.qml`, `package/contents/ui/Online.qml`
+- **Fragment Shader:** `package/contents/shaders/lava.frag`
+
+If you modify `lava.frag`, recompile `lava.qsb` and reload Plasma:
 
 ```sh
 qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 \
@@ -20,55 +67,11 @@ qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 \
     package/contents/shaders/lava.frag
 kpackagetool6 -t Plasma/Wallpaper -u package
 systemctl --user restart plasma-plasmashell
-
-
-
-# Timechain
-
-A living clock for the KDE Plasma 6 desktop. A chain of interlocking circles that shows what your computer is doing and rearranges itself when you start something.
-
-![Timechain](docs/console.jpg)
-
-## Install
-
 ```
-git clone https://github.com/timtim2000-stack/Timechain
-kpackagetool6 -t Plasma/Wallpaper -i Timechain/package
-```
-
-Then right-click the desktop, choose *Desktop and Wallpaper* and pick **Timechain** as the wallpaper type. If it isn't in the list yet, log out and in once.
-
-To update, run `git pull` in the folder and use `-u` instead of `-i`. To remove it: `kpackagetool6 -t Plasma/Wallpaper -r timechain`
-
-## What works right away
-
-No scripts, no background service, no account.
-
-- Processor (per core), graphics card, memory, network, disks and uptime, from Plasma's own sensors
-- The programs that use the most processor time
-- What you are doing now: the big circle follows your app, music, downloads or heavy work
-- Steam games: name and artwork, the circles turn red and everything slows down
-- Weather for the city of your time zone. Set your own city in the settings
-- A new Webb or Hubble photo every day
-- Ollama, if it runs on your computer
-
-## Settings
-
-Every screen has its own settings. With two screens, try the console on one and the **calm version** (clock, weather, music, open apps and a greeting) on the other. You can also change the colour, photo, brightness, city and units.
-
-## Good to know
-
-- Needs Plasma 6 with ksystemstats (`plasma-systemmonitor` on most distros). Only tested on Plasma 6.8 with an NVIDIA card so far.
-- It pauses behind a maximised window or a fullscreen game.
-- It goes online for three things, and each can be turned off: weather (open-meteo.com gets the city name and rough coordinates), the daily photo (ESA) and game artwork (Steam gets the number of the game).
-- If your graphics card doesn't report to Plasma, that circle shows "no data".
-
-## Changing it
-
-The circles are in `contents/ui/Scene.qml`, the data comes from `Data.qml` and `Online.qml`. The shaders are in `contents/bron`; run `bouw.sh` there after a change. Most comments are in Dutch, sorry.
 
 ## Credits
 
-Code: GPL-3.0-or-later. Made with help from Claude. Photos: NASA, ESA, CSA, STScI and the people named on screen, CC BY 4.0.
+- Original project: [Timechain](https://github.com/timtim2000-stack/Timechain) by Timur (GPL-3.0-or-later).
+- Photos: NASA, ESA, CSA, STScI, and credited photographers (CC BY 4.0).
+> ~/LavaChain/README.md
 
-A fan project, inspired by the circles in Doctor Who. Not connected to the BBC.
