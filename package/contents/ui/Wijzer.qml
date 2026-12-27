@@ -43,7 +43,7 @@ Item {
     x: cx; y: cy; width: 0; height: 0
 
     ShaderEffect {
-        visible: !w.klok
+        visible: false
         readonly property real maat: w.straal / 0.40
         width: maat; height: maat; x: -maat / 2; y: -maat / 2; opacity: w.kern_
         property real zicht: w.zicht
@@ -53,19 +53,20 @@ Item {
         property matrix4x4 kern: w.kern
         fragmentShader: Qt.resolvedUrl("../shaders/" + w.shader + ".qsb")
     }
-    component D: Deel { zaad: w.zaad + 1 + w.beeld % 97; wijze: w.wijze; wis: w.wis; uit: w.uit; keer: w.keer; kleur: w.kleur; r3: vast ? 0 : w.r3; vaag: w.vaag }
-    D { nr: 0; soort: w.rand_; straal: w.straal * (1); dik: Math.max(1.8, w.straal * 0.016); aantal: soort === 9 ? 3 + w.lot(7, 2) : 3 + w.lot(7, 4); hoek: w.d1 + w.zwaai; visible: !w.klok && w.shader !== "kernen" }
-    D { nr: 1; soort: w.buiten_; straal: w.straal * (w.klok ? 0.955 : 1.075); dik: 1.1; aantal: soort === 6 ? 2 + w.lot(8, 3) : soort === 1 ? 2 + w.lot(8, 4) : 3 + w.lot(8, 4); hoek: w.d2 - w.zwaai }
-    D { nr: 2; soort: w.binnen_; straal: w.straal * (w.klok ? 0.88 : soort === 7 ? 0.82 : 0.745); dik: 1.5; aantal: soort === 8 ? 6 + w.lot(9, 3) : 4 + w.lot(9, soort === 2 ? 5 : 3); hoek: w.d3 + w.zwaai }
-    D { nr: 3; soort: w.spaak_ || 3; straal: w.straal; dik: soort === 11 ? 1.4 : 2.2; aantal: soort === 11 ? 2 + w.lot(10, 3) : 1 + w.lot(10, 3); hoek: -w.d1 * 0.5 + w.d2 + w.zwaai * 0.5; visible: w.spaak_ > 0 }
-    D { nr: 4; soort: w.extra_ || 1; straal: w.straal * (w.klok ? 1.225 : 1.15); dik: 0.8; aantal: 2 + w.lot(11, 3); hoek: -w.d2 * 0.7 - w.zwaai; visible: w.extra_ > 0 && w.straal > 150 }
+    component D: Deel { visible: false; zaad: w.zaad + 1 + w.beeld % 97; wijze: w.wijze; wis: w.wis; uit: w.uit; keer: w.keer; kleur: w.kleur; r3: vast ? 0 : w.r3; vaag: w.vaag }
+    D { nr: 0; soort: w.rand_; straal: w.straal * (1); dik: Math.max(1.8, w.straal * 0.016); aantal: soort === 9 ? 3 + w.lot(7, 2) : 3 + w.lot(7, 4); hoek: w.d1 + w.zwaai; visible: false }
+    D { nr: 1; soort: w.buiten_; straal: w.straal * (w.klok ? 0.955 : 1.075); dik: 1.1; aantal: soort === 6 ? 2 + w.lot(8, 3) : soort === 1 ? 2 + w.lot(8, 4) : 3 + w.lot(8, 4); hoek: w.d2 - w.zwaai; visible: false }
+    D { nr: 2; soort: w.binnen_; straal: w.straal * (w.klok ? 0.88 : soort === 7 ? 0.82 : 0.745); dik: 1.5; aantal: soort === 8 ? 6 + w.lot(9, 3) : 4 + w.lot(9, soort === 2 ? 5 : 3); hoek: w.d3 + w.zwaai; visible: false }
+    D { nr: 3; soort: w.spaak_ || 3; straal: w.straal; dik: soort === 11 ? 1.4 : 2.2; aantal: soort === 11 ? 2 + w.lot(10, 3) : 1 + w.lot(10, 3); hoek: -w.d1 * 0.5 + w.d2 + w.zwaai * 0.5; visible: false }
+    D { nr: 4; soort: w.extra_ || 1; straal: w.straal * (w.klok ? 1.225 : 1.15); dik: 0.8; aantal: 2 + w.lot(11, 3); hoek: -w.d2 * 0.7 - w.zwaai; visible: false }
 
     // donker vlakje achter de tekst, zodat er nooit een lijn doorheen loopt
     Rectangle {
-        visible: !w.klok
+        visible: false
         anchors.centerIn: kolom; width: w.straal * 1.12; height: w.straal * 0.94; radius: height / 2
         color: "#060a12"; opacity: 0.78 * kolom.opacity
     }
+
     Column {
         id: kolom
         visible: !w.klok
