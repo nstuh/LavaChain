@@ -1,3 +1,24 @@
+## What's Changed in LavaChain
+
+This fork reworks the Timechain Plasma wallpaper into a calm, organic lava lamp simulation:
+
+- **Bottom-Lit Convection & Dual Wax Pools (`lava.frag`)**: Replaced circular drift with authentic vertical convection. Wax heats and glows brightly near the bottom base, rises to flatten and cool against a dimmer top cap, and slowly drips back down. Includes a center-pinch fix (`edgeMask`) and tighter smooth-union radii (`k`) so blobs stay distinct until they graze past each other.
+- **Bottom-Coil Spawning (`zwerf.js`)**: Newly activated blobs (such as when opening an app) spawn inside the heated bottom reservoir and rise naturally into view instead of popping in mid-air. Blob-to-blob repulsion is tuned to keep clear spacing (`1.25×`) with capped force so neighbors gently part instead of scattering.
+- **Chill, Non-Intrusive Motion (`Scene.qml`)**: Disabled random timed events (`gebeurtenis`), periodic 28–45s mass resizes (`maatTot`), and velocity resets on mode switches (`ketting` guard) so motion remains continuous and unhurried.
+- **Ultrawide Support (`lava.frag`)**: Dynamically scales ambient convection blobs across the full viewport width, supporting both **1920×1080 (16:9)** and **2560×1080 (21:9)** monitors without stretching or empty sidebars.
+
+### Recompiling the Shader
+If you modify `lava.frag`, recompile and reload with:
+
+```sh
+qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 \
+    -o package/contents/shaders/lava.qsb \
+    package/contents/shaders/lava.frag
+kpackagetool6 -t Plasma/Wallpaper -u package
+systemctl --user restart plasma-plasmashell
+
+
+
 # Timechain
 
 A living clock for the KDE Plasma 6 desktop. A chain of interlocking circles that shows what your computer is doing and rearranges itself when you start something.
