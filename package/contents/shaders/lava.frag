@@ -43,8 +43,8 @@ float sdBlob(vec2 p, vec4 b, float phase) {
     );
 
     float presence = smoothstep(0.0, 1.0, b.w);
-    float r = b.z * wobble * presence;
-    return (dist - r) + (1.0 - presence) * 4000.0;
+    float r = b.z * wobble * mix(0.35, 1.0, presence);
+    return (dist - r) + (1.0 - presence) * 320.0;
 }
 
 // Smooth bottom-to-top convection cycle (lingers briefly at top & bottom pools)

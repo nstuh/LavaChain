@@ -467,22 +467,6 @@ Item {
                 sub2: !s.ai ? "" : s.ai.vram > 0 ? s.getal(s.ai.vram) + " GB video memory" : ""
             }
 
-            // top processes pill
-            Rectangle { x: 48; y: 916; width: 214; height: 77; radius: 22; color: Qt.rgba(s.wit.r, s.wit.g, s.wit.b, 0.16); border.width: 1; border.color: Qt.rgba(s.cyaan.r, s.cyaan.g, s.cyaan.b, 0.25); opacity: s.zichtNa(1.2) }
-            Column {
-                x: 60; y: 924; width: 190; spacing: 3; opacity: s.zichtNa(1.2)
-                Repeater {
-                    model: 3
-                    Item {
-                        id: pr
-                        required property int index
-                        readonly property var p: s.d && s.d.procs && s.d.procs[index] || null
-                        width: 190; height: 18; visible: !!p
-                        Tekst { anchors.horizontalCenter: undefined; width: 138; elide: Text.ElideRight; horizontalAlignment: Text.AlignLeft; text: pr.p ? pr.p.naam : ""; font.pixelSize: 13; opacity: 0.95 }
-                        Tekst { anchors.horizontalCenter: undefined; anchors.right: parent.right; text: pr.p ? s.getal(pr.p.pct.toFixed(1)) + "%" : ""; font.pixelSize: 13; color: s.cyaan }
-                    }
-                }
-            }
         }
 
         // -------------------------------------------------- Clock blob
@@ -587,6 +571,8 @@ Item {
                 }
                 Bol {
                     s: s_; wie: 9; basis: 120; zaad: 6; fase: s_.t % 100000; a1: s_.weer ? s_.weer.dagen[0].regen / 100 : 0
+                    visible: !!s_.weer && (s_.er[9] || 0) > 0.45
+                    opacity: s_.weer ? Math.max(0, Math.min(1, ((s_.er[9] || 0) - 0.45) / 0.55)) : 0
                     Tekst { text: "WEATHER"; font.pixelSize: 13; font.letterSpacing: 2.2; color: s_.cyaan }
                     Row {
                         anchors.horizontalCenter: parent.horizontalCenter; spacing: 6
