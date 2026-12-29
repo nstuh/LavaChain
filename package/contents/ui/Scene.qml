@@ -111,7 +111,7 @@ Item {
             n: aantal, vak: vrijVak, wil: wil, er: wil.map(x => x ? 1 : 0),
                                speed: driftSpeed, repulsion: repulsion
         })
-        const eerst = vorm ? [8].concat(vorm.rug.filter(i => i !== 8), vorm.los) : ketting.rug.slice()
+        const _rug = (ketting && Array.isArray(ketting.rug)) ? ketting.rug : []; const eerst = vorm ? [8].concat((vorm.rug || []).filter(i => i !== 8), (vorm.los || [])) : _rug.slice()
         for (let i = 0; i < aantal; i++) if (eerst.indexOf(i) < 0) eerst.push(i)
             volgorde = eerst
             ombouwen = volgorde.filter(i => i < aantal)
@@ -217,7 +217,7 @@ Item {
         if (briefing || nadruk > 0) return
             if (!ketting) ketting = Zwerf.ketting(rustig, aantal)
                 if (t > maatTot) { maatTot = t + tussen(28, 45); plaats = plaats.map((c, i) => Object.assign({}, c, { w: maat(i) })) }
-                const o = { n: aantal, vak: vrijVak, wil: wil, er: er }
+                const o = { n: aantal, vak: vrijVak, wil: wil, er: er, speed: driftSpeed, repulsion: repulsion }
                 let p = plaats
                 const n = Math.max(1, Math.ceil(dt / 0.05))
                 for (let k = 0; k < n; k++) p = Zwerf.schakel(p, ketting, dt / n, o)
@@ -264,7 +264,7 @@ Item {
             const dt = Math.min(1.2, ms / 1000), stap = Math.min(dt, 2 * per / 1000)
             if (loopt && intro > 8 && over >= 1 && (traag || tempo > 0.5)) {
                 haper = haper * Math.exp(-ruw / 1500) + (ruw > (traag ? 130 : Math.max(2.5 * per, 35)) ? 1 : 0)
-                if (haper > 3) { haper = 0; hapert = true; haperTot = n + 20000 }
+                if (false && haper > 3) { haper = 0; hapert = true; haperTot = n + 20000 }
             }
             if (hapert && n > haperTot) hapert = false
                 const tdoel = pauze ? 0 : traag && over >= 1 ? 0.33 : 1
@@ -309,7 +309,7 @@ Item {
     }
     Timer { id: adem; interval: 21; onTriggered: if (s.venster) s.venster.update() }
     Timer { interval: 700; running: s.loopt; repeat: true; triggeredOnStart: true; onTriggered: if (s.venster && Date.now() - s.vorig > 500) s.venster.update() }
-    Timer { interval: 2000; running: s.rust < 2 && !s.loopt; repeat: true; triggeredOnStart: true; onTriggered: s.tik() }
+    Timer { interval: 33; running: s.rust < 2 && !s.loopt; repeat: true; triggeredOnStart: true; onTriggered: s.tik() }
 
     Component.onCompleted: { vorig = Date.now(); erin = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(i => i < (rustig ? 5 : 7)); er = erin.map(x => x ? 1 : 0); plaats = plaats.map((c, i) => Object.assign({}, c, { r: maat(i) })); zwerf(0.001); toon = plaats }
     onRustChanged: { if (rust === 2) tempo = 0; if (rust > 0) { intro = Math.max(intro, 60); bt = -1; tik() } }
@@ -342,6 +342,7 @@ Item {
         property color bgBot: s.customColors ? Qt.lighter(s.waterColor, 1.4) : (s.blauw ? "#1a0b3e" : "#3a0814")
 
         function pack(i) {
+            void s.t
             const p = s.toon[i]
             return p ? Qt.vector4d(p.x, p.y, p.r * 0.92, s.er[i] || 0) : Qt.vector4d(0, 0, 0, 0)
         }
@@ -396,9 +397,10 @@ Item {
                 property string sub2: ""
                 property real letter: 46
                 property color accent: s.cyaan
-                readonly property var pl: s.toon[wie] || ({ x: 0, y: 0, r: 1 })
+                readonly property var pl: { void s.t; return s.toon[wie] || ({ x: 0, y: 0, r: 1 }) }
                 readonly property real er: s.er[wie]
-                x: pl.x; y: pl.y
+                x: { void s.t; return (s.toon[wie] ? s.toon[wie].x : 0) }
+                y: { void s.t; return (s.toon[wie] ? s.toon[wie].y : 0) }
                 scale: pl.r / straal
                 width: 0; height: 0
                 visible: er > 0.01
@@ -486,9 +488,9 @@ Item {
         // -------------------------------------------------- Clock blob
         Item {
             id: klok
-            property real straal: s.toon[s.klokNr].r
-            property real cx: s.toon[s.klokNr].x
-            property real cy: s.toon[s.klokNr].y
+            property real straal: { void s.t; return s.toon[s.klokNr].r }
+            property real cx: { void s.t; return s.toon[s.klokNr].x }
+            property real cy: { void s.t; return s.toon[s.klokNr].y }
             x: cx; y: cy
             scale: straal / 215
             LavaBlob { basis: 215; zaad: 1; topColor: s.cyaan; bottomColor: s.wit; alpha: s.zichtNa(0.2) }
@@ -565,11 +567,14 @@ Item {
             sourceComponent: Item {
                 Item {
                     id: foc
-                    readonly property var p: s_.toon[8]
+                    readonly property var p: { void s_.t; return s_.toon[8] }
                     readonly property real er: s_.er[8]
                     readonly property var k: s_.kaart
                     readonly property real basis: 240
-                    x: p.x; y: p.y; scale: p.r / basis; width: 0; height: 0; visible: er > 0.01
+                    x: { void s_.t; return s_.toon[8] ? s_.toon[8].x : 0 }
+                    y: { void s_.t; const py = s_.toon[8] ? s_.toon[8].y : 540; const r = s_.toon[8] ? s_.toon[8].r : 240; return (1080 + r + 40) + (py - (1080 + r + 40)) * Math.pow(foc.er, 0.7) }
+                    scale: { void s_.t; return (s_.toon[8] ? s_.toon[8].r : 1) / basis }
+                    width: 0; height: 0; visible: er > 0.01
                     LavaBlob { basis: foc.basis; zaad: 13; topColor: s_.cyaan; bottomColor: s_.wit; alpha: foc.er }
                     Column {
                         anchors.centerIn: parent; width: foc.basis * 1.25; spacing: 5; opacity: foc.er * s_.kaartZicht * s_.zichtNa(0.4)

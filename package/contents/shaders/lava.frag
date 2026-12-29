@@ -21,11 +21,11 @@ layout(std140, binding = 0) uniform buf {
 
 // Polynomial smooth min — this creates the gooey metaball bridges
 float smin(float a, float b, float k) {
-    float h = max(k - abs(a - b), 0.0) / k;
-    return min(a, b) - h * h * k * 0.25;
+    float s = max(k * 0.35, 1.0);
+    float m = min(a, b);
+    return m - s * log(exp((m - a) / s) + exp((m - b) / s));
 }
 float sdBlob(vec2 p, vec4 b, float phase) {
-    if (b.w < 0.01) return 1e5;
     vec2 d = p - b.xy;
 
     // Smooth-floor the distance near the center so there is no sharp cone tip
@@ -38,12 +38,13 @@ float sdBlob(vec2 p, vec4 b, float phase) {
 
     float angle = atan(d.y, d.x);
     float wobble = 1.0 + edgeMask * (
-        0.075 * sin(angle * 3.0 + t * 0.3 + phase) +
-        0.04 * cos(angle * 2.0 - t * 0.2 + phase * 1.3)
+        0.032 * sin(angle * 3.0 + t * 0.3 + phase) +
+        0.025 * cos(angle * 2.0 - t * 0.2 + phase * 1.3)
     );
 
-    float r = b.z * wobble * mix(0.2, 1.0, b.w);
-    return dist - r;
+    float presence = smoothstep(0.0, 1.0, b.w);
+    float r = b.z * wobble * presence;
+    return (dist - r) + (1.0 - presence) * 4000.0;
 }
 
 // Smooth bottom-to-top convection cycle (lingers briefly at top & bottom pools)
@@ -80,7 +81,7 @@ float sceneDist(vec2 p) {
     // Heated molten wax reservoir along the BOTTOM edge
     float botWave = 24.0 * sin(p.x * 0.0045 + t * 0.35) + 14.0 * cos(p.x * 0.009 - t * 0.25);
     float bottomPool = (1055.0 + botWave) - p.y;
-    d = smin(d, bottomPool, k * 1.15);
+    d = smin(d, bottomPool, k * 2.0);
 
     // Cooler wax cap/pool along the TOP edge
     float topWave = 22.0 * cos(p.x * 0.005 - t * 0.31 + 1.2) + 13.0 * sin(p.x * 0.0085 + t * 0.22);
@@ -97,10 +98,10 @@ float sceneDist(vec2 p) {
     vec4 a3 = vec4(960.0 + cos(t * 0.06 + 4.5) * (halfW * 0.62),
                    convectionY(t, 0.11, 5.5), 140.0, 1.0);
 
-    d = smin(d, sdBlob(p, a0, 15.0), k * 1.23);
-    d = smin(d, sdBlob(p, a1, 18.0), k * 1.23);
-    d = smin(d, sdBlob(p, a2, 21.0), k * 1.23);
-    d = smin(d, sdBlob(p, a3, 24.0), k * 1.23);
+    // d = smin(d, sdBlob(p, a0, 15.0), k * 1.23);
+    // d = smin(d, sdBlob(p, a1, 18.0), k * 1.23);
+    // d = smin(d, sdBlob(p, a2, 21.0), k * 1.23);
+    // d = smin(d, sdBlob(p, a3, 24.0), k * 1.23);
 
     return d;
 }
@@ -119,7 +120,7 @@ void main() {
     float d = sceneDist(p);
 
     // Soft outer glow halo around the merged wax shape
-    float glow = exp(-max(d, 0.0) * 0.014) * 0.45;
+    float glow = exp(-max(d, 0.0) * 0.028) * 0.32;
     vec3 col = bg + mix(botCol.rgb, topCol.rgb, smoothstep(0.0, 1.0, uv.y)) * glow;
 
     // Inside the wax: compute 3D-ish subsurface shading from distance depth
