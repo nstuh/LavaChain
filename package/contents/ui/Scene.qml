@@ -54,6 +54,7 @@ Item {
     readonly property var ai: d ? d.ai || null : null
     readonly property bool aiBezig: !!ai && ai.bezig === true
     readonly property string stemming: spel ? "spel" : aiBezig ? "ai" : ""
+    function bolVeilig(wie, minR, maxY, minDistMul) { return !!toon[wie] && (er[wie] || 0) > 0.45 && over >= 0.5 }
     function duur(sec) {
         const m = Math.floor(Math.max(0, sec) / 60)
         return m < 1 ? "just started" : m < 60 ? "for " + m + " min" : "for " + Math.floor(m / 60) + " h " + String(m % 60).padStart(2, "0")
@@ -62,7 +63,7 @@ Item {
     readonly property var vormen: ({
         spel: { rug: [1, 8, 0], los: [6, 9, 10, 2] }, ai: { rug: [1, 8, 11], los: [6, 0, 2] },
         druk: { rug: [0, 8, 6], los: [1, 2, 4] }, laden: { rug: [3, 8, 6], los: [4, 0, 1] },
-        muziek: { rug: [6, 8, 9], los: [0, 1, 2] }, app: { rug: [1, 8, 0], los: [6, 2, 3, 4] } })
+        muziek: { rug: [6, 8], los: [9, 0, 1, 2] }, app: { rug: [1, 8, 0], los: [6, 2, 3, 4] } })
     property string modus: ""
     property string wens: ""; property real wensOp: 0; property real modusOp: 0
     property string kaartModus: ""
@@ -344,7 +345,8 @@ Item {
         function pack(i) {
             void s.t
             const p = s.toon[i]
-            return p ? Qt.vector4d(p.x, p.y, p.r * 0.92, s.er[i] || 0) : Qt.vector4d(0, 0, 0, 0)
+            const rScale = 0.92
+            return p ? Qt.vector4d(p.x, p.y, p.r * rScale, s.er[i] || 0) : Qt.vector4d(0, 0, 0, 0)
         }
         property vector4d b0: pack(0);  property vector4d b1: pack(1)
         property vector4d b2: pack(2);  property vector4d b3: pack(3)
@@ -570,9 +572,9 @@ Item {
                     }
                 }
                 Bol {
-                    s: s_; wie: 9; basis: 120; zaad: 6; fase: s_.t % 100000; a1: s_.weer ? s_.weer.dagen[0].regen / 100 : 0
-                    visible: !!s_.weer && (s_.er[9] || 0) > 0.45
-                    opacity: s_.weer ? Math.max(0, Math.min(1, ((s_.er[9] || 0) - 0.45) / 0.55)) : 0
+                    s: s_; wie: 9; basis: 136; z: 2; zaad: 6; fase: s_.t % 100000; a1: s_.weer ? s_.weer.dagen[0].regen / 100 : 0
+                    visible: !!s_.weer && (s_.er[9] || 0) > 0.5 && !!s_.toon[9]
+                    opacity: !!s_.weer ? Math.min(1, Math.max(0, ((s_.er[9] || 0) - 0.5) / 0.5)) : 0
                     Tekst { text: "WEATHER"; font.pixelSize: 13; font.letterSpacing: 2.2; color: s_.cyaan }
                     Row {
                         anchors.horizontalCenter: parent.horizontalCenter; spacing: 6

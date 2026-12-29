@@ -2,12 +2,13 @@ import QtQuick
 
 // Zwervende cirkel met eigen inhoud (weer, bezigheid, muziek).
 Item {
+    Connections { target: s; function onTChanged() { const q = s.toon[wie]; if (q) { x = q.x; y = q.y } } }
     id: b
     property var s; property int wie
     property real basis: 150; property real zaad: 1; property real fase: 0; property real a1: 0; property real a2: -1
     property color kleur: s.wit; property color accent: s.cyaan
     default property alias inhoud: kol.data
-    readonly property var p: s.toon[wie]
+    readonly property var p: (void s.t, s.toon[wie])
     readonly property real er: s.er[wie]
     x: p.x; y: p.y; scale: p.r / basis; width: 0; height: 0; visible: er > 0.01
     Wijzer {

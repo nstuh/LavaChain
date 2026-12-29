@@ -163,7 +163,7 @@ function schakel(p, k, dt, o) {
             const dx = p[j].x - p[i].x
             const dy = p[j].y - p[i].y
             const dist = Math.hypot(dx, dy) || 1
-            const repBase = (o && typeof o.repulsion === "number" && o.repulsion > 0) ? o.repulsion : 1.18; const pairMul = ((i === 6 && j === 8) || (i === 8 && j === 6)) ? repBase * 1.17 : repBase
+            const repBase = (o && typeof o.repulsion === "number" && o.repulsion > 0) ? o.repulsion : 1.18; const pairMul = ((i === 6 && j === 8) || (i === 8 && j === 6)) ? repBase * 1.17 : ((i === 9 || j === 9) ? repBase * 1.28 : repBase)
             const minDist = (p[i].r + p[j].r) * pairMul
             if (dist < minDist) {
                 const overlap = minDist - dist
